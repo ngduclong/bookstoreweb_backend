@@ -1,0 +1,401 @@
+/*
+  This is a file of data and helper functions that we can expose and use in our templating function
+*/
+
+// FS is a built in module to node that let's us read files from the system we're running on
+const fs = require('fs');
+const archiver = require('archiver');
+const currency = require('currency.js');
+const simpleGit = require('simple-git');
+const git = simpleGit();
+
+// moment.js is a handy library for displaying dates. We need this in our templates to display things like "Posted 5 minutes ago"
+exports.moment = require('moment');
+
+// Making a static map is really long - this is a handy helper function to make one
+
+// inserting an SVG
+exports.icon = (name) => {
+  try {
+    return fs.readFileSync(`./public/images/icons/${name}.svg`);
+  } catch (error) {
+    return null;
+  }
+};
+
+exports.image = (name) => fs.readFileSync(`./public/images/photos/${name}.jpg`);
+
+// Some details about the site
+exports.siteName = `Express.js / MongoBD / Rest Api`;
+
+exports.timeRange = (start, end, format, interval) => {
+  if (format == undefined) {
+    format = 'HH:mm';
+  }
+
+  if (interval == undefined) {
+    interval = 60;
+  }
+  interval = interval > 0 ? interval : 60;
+
+  const range = [];
+  while (moment(start).isBefore(moment(end))) {
+    range.push(moment(start).format(format));
+    start = moment(start).add(interval, 'minutes');
+  }
+  return range;
+};
+
+exports.calculate = {
+  add: (firstValue, secondValue) => {
+    return currency(firstValue).add(secondValue).value;
+  },
+  sub: (firstValue, secondValue) => {
+    return currency(firstValue).subtract(secondValue).value;
+  },
+  multiply: (firstValue, secondValue) => {
+    return currency(firstValue).multiply(secondValue).value;
+  },
+  divide: (firstValue, secondValue) => {
+    return currency(firstValue).divide(secondValue).value;
+  },
+};
+
+exports.Validates = {
+  isEmail: function(value){
+    var filter = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+
+    if (filter.test(value)) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  // many: function(){
+  //   const Joi = require('joi');
+  //     // validate
+  //   const objectSchema = Joi.object({
+  //     email: Joi.string()
+  //       .email({ tlds: { allow: true } })
+  //       .required(),
+  //   });
+
+  //   const { error, value } = objectSchema.validate({ email });
+  //   if (error) {
+  //     return res.status(403).json({
+  //       success: false,
+  //       result: null,
+  //       message: error.message,
+  //     });
+  //   }
+  // }
+}
+
+exports.Reponses = {
+
+  success: function(data, pagination = {}){
+    return {
+          success: true,
+          result: data,
+          pagination,
+          message: 'Successfully',
+      };
+  },
+
+  warning: function(msg){
+    return {
+          success: true,
+          result: null,
+          message: msg,
+      };
+  },
+
+  error: function(msg){
+    return {
+          success: false,
+          result: null,
+          message: msg,
+      };
+  },
+}
+
+exports.Texts = {
+  mapVnText:string = {
+    'à': 'a', 'á': 'a', 'ả': 'a', 'ã': 'a', 'ạ': 'a',
+    'ằ': 'a', 'ắ': 'a', 'ẳ': 'a', 'ẵ': 'a', 'ặ': 'a',
+    'ầ': 'a', 'ấ': 'a', 'ẩ': 'a', 'ẫ': 'a', 'ậ': 'a',
+    'è': 'e', 'é': 'e', 'ẻ': 'e', 'ẽ': 'e', 'ẹ': 'e',
+    'ề': 'e', 'ế': 'e', 'ể': 'e', 'ễ': 'e', 'ệ': 'e',
+    'ì': 'i', 'í': 'i', 'ỉ': 'i', 'ĩ': 'i', 'ị': 'i',
+    'ò': 'o', 'ó': 'o', 'ỏ': 'o', 'õ': 'o', 'ọ': 'o',
+    'ồ': 'o', 'ố': 'o', 'ổ': 'o', 'ỗ': 'o', 'ộ': 'o',
+    'ờ': 'o', 'ớ': 'o', 'ở': 'o', 'ỡ': 'o', 'ợ': 'o',
+    'ù': 'u', 'ú': 'u', 'ủ': 'u', 'ũ': 'u', 'ụ': 'u',
+    'ừ': 'u', 'ứ': 'u', 'ử': 'u', 'ữ': 'u', 'ự': 'u',
+    'ỳ': 'y', 'ý': 'y', 'ỷ': 'y', 'ỹ': 'y', 'ỵ': 'y',
+    'đ': 'd', 'ô': 'o', 'â': 'a', 'ă': 'a', 'ư': 'u',
+    'ê': 'e', 'ơ': 'o',
+    'À': 'A', 'Á': 'A', 'Ả': 'A', 'Ã': 'A', 'Ạ': 'A',
+    'Ằ': 'A', 'Ắ': 'A', 'Ẳ': 'A', 'Ẵ': 'A', 'Ặ': 'A',
+    'Ầ': 'A', 'Ấ': 'A', 'Ẩ': 'A', 'Ẫ': 'A', 'Ậ': 'A',
+    'È': 'E', 'É': 'E', 'Ẻ': 'E', 'Ẽ': 'E', 'Ẹ': 'E',
+    'Ề': 'E', 'Ế': 'E', 'Ể': 'E', 'Ễ': 'E', 'Ệ': 'E',
+    'Ì': 'I', 'Í': 'I', 'Ỉ': 'I', 'Ĩ': 'I', 'Ị': 'I',
+    'Ò': 'O', 'Ó': 'O', 'Ỏ': 'O', 'Õ': 'O', 'Ọ': 'O',
+    'Ồ': 'O', 'Ố': 'O', 'Ổ': 'O', 'Ỗ': 'O', 'Ộ': 'O',
+    'Ờ': 'O', 'Ớ': 'O', 'Ở': 'O', 'Ỡ': 'O', 'Ợ': 'O',
+    'Ù': 'U', 'Ú': 'U', 'Ủ': 'U', 'Ũ': 'U', 'Ụ': 'U',
+    'Ừ': 'U', 'Ứ': 'U', 'Ử': 'U', 'Ữ': 'U', 'Ự': 'U',
+    'Ỳ': 'Y', 'Ý': 'Y', 'Ỷ': 'Y', 'Ỹ': 'Y', 'Ỵ': 'Y',
+    'Đ': 'D', 'Ô': 'O', 'Â': 'A', 'Ă': 'A', 'Ư': 'U',
+    'Ê': 'E', 'Ơ': 'O',
+    '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+    '5': '5', '6': '6', '7': '7', '8': '8', '9': '9'
+  },
+
+  parser(str){
+    rs = '';
+    try {
+        str = str.trim();
+    } catch(ex) {}
+
+    return str;
+  },
+
+  parsePassword(str){
+    if (typeof str != 'string')
+      return '';
+    
+    return str;
+  },
+  
+  parseCode: function(value = ''){
+    return value.toUpperCase()
+      .trim()
+      .split('')
+      .map(char => this.mapVnText[char] ?? char)
+      .join('')
+      .replace(/[^A-Z0-9]/g, ' ')
+      .trim()
+      .replace(/\s+/g, '_');
+  },
+  
+  parseBSCode: function(value = ''){
+    return value.trim()
+      .split('')
+      .map(char => this.mapVnText[char] ?? char)
+      .join('')
+      .replace(/[^A-Za-z0-9]/g, ' ')
+      .trim()
+      .replace(/\s+/g, '_');
+  },
+
+  parseJson: function(value, toStringAll = false) {
+    try {
+      if (value) {
+        let valueParsed = value.replace(/=/g, ':')
+          .replace(/[{ }]/g, '')
+          .replace(/\n/g, ', ')
+          .replace(/(\w+):/g, '"$1":')
+          .replace(/:([^",\n\r]+)/g, ':"$1"');
+
+        let jsonObj = JSON.parse(`{${valueParsed}}`);
+
+        if (!toStringAll) {
+          for (const key in jsonObj) {
+            if (jsonObj[key].toLowerCase() == 'true') {
+              jsonObj[key] = true;
+            } else if (jsonObj[key].toLowerCase() == 'false') {
+              jsonObj[key] = false;
+            } else if (!isNaN(parseInt(jsonObj[key]))) {
+              let nums = jsonObj[key].split('.');
+              if (nums.length == 2){
+                jsonObj[key] = parseFloat(jsonObj[key]);
+              } else if (nums.length == 1){
+                jsonObj[key] = parseInt(jsonObj[key]);
+              }
+            }
+          }
+        }
+
+        return jsonObj;
+      }
+    } catch (ex) {
+      try {
+        return JSON.parse(value);
+      } catch (err) { }
+    }
+    
+    return {};
+  },
+  
+  normalizePassword: function(value = ''){
+    return value.trim()
+      .split('')
+      .map(char => this.mapVnText[char] ?? char)
+      .join('')
+      .replace(/\s+/g, '');
+  },
+  
+  normalize: function(value = ''){
+    return value.toLowerCase()
+      .trim()
+      .split('')
+      .map(char => this.mapVnText[char] ?? char)
+      .join('')
+      .replace(/[^a-z0-9]/g, ' ')
+      .trim()
+      .replace(/\s+/g, ' ');
+  },
+  
+  normalizes: function(values = []){
+
+    return values
+      .filter(value => value) // Filter out falsy values
+      .map(value => 
+        value.toLowerCase()
+          .trim()
+          .split('')
+          .map(char => this.mapVnText[char] ?? char)
+          .join('')
+          .replace(/[^a-z0-9]/g, ' ')
+      )
+      .join(' ')
+      .trim()
+      .replace(/\s+/g, ' '); // Join all normalized values with a space
+  },
+
+  join: function (values = []) {
+    return values.join(' ');
+  },
+  
+  parseInt: function (value) {
+    return parseInt(value?.trim());
+  },
+};
+
+
+
+exports.Networks = {
+
+  isOnline(online){
+    let rs = false;
+    if(!online){
+      return rs;
+    }
+    const onlineTime = new Date((new Date()).getTime() - (process.env.ONLINE_SECOND * 1000));
+
+    if(online > onlineTime){
+      rs = true;
+    }
+    return rs;
+  },
+  
+  onlineDate(){
+    return new Date((new Date()).getTime() - (process.env.ONLINE_SECOND * 1000));
+  },
+};
+
+exports.Dates = {
+  
+  parse(date, isFirstDay = false, isEndDay = false) {
+      if (!date) {
+        return null;
+      }
+
+      date = this.ensureDate(date);
+
+      if (isFirstDay){
+        date.setHours(0, 0, 0, 0);
+      } else if(isEndDay){
+        date.setHours(23, 59, 59, 999);
+      }
+
+      return date;
+  },
+
+  format(date, showTime) {
+      if (!date) {
+        return '';
+      }
+
+      date = this.ensureDate(date);
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+      const year = date.getFullYear();
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+
+      return showTime ? `${day}/${month}/${year} ${hours}:${minutes}` : `${day}/${month}/${year}`;
+  },
+    
+  ensureDate(date) {
+    if (!(date instanceof Date)) {
+      // Attempt to parse date if it's not already a Date object
+      const parsedDate = new Date(date);
+      if (isNaN(parsedDate.getTime())) {
+        // Handle invalid date here, if necessary
+        throw new Error('Invalid date');
+      }
+      return parsedDate;
+    }
+    return date;
+  }
+};
+
+// exports.Updates = {
+  
+//   getLatestGitTag: async function(remoteRepoUrl, localRepoPath, isReClone = false) {
+//     try {
+      
+//       console.log('BookstoreApp branch: ' + process.env.BOOKSTORE_APP_BRANCH);
+//       console.log('localRepoPath: ' + localRepoPath);
+
+      
+//       if (fs.existsSync(localRepoPath) && isReClone){
+//         fs.rmdirSync(localRepoPath, { recursive: true, force: true });
+//       }
+
+//       if (!fs.existsSync(localRepoPath)){
+//         fs.mkdirSync(localRepoPath);
+//         console.log('clone: ' + remoteRepoUrl);
+//         await git.clone(remoteRepoUrl, localRepoPath);
+//       }
+
+//       if (typeof process.env.BOOKSTORE_APP_BRANCH != 'string') {
+//         process.env.BOOKSTORE_APP_BRANCH = 'staging';
+//         console.log('Change to branch: ' + process.env.BOOKSTORE_APP_BRANCH);
+//       }
+
+//       await git.cwd(localRepoPath);
+//       await git.remote(['set-url', 'origin', remoteRepoUrl]);
+//       await git.fetch('origin');
+//       await git.checkout(process.env.BOOKSTORE_APP_BRANCH);
+//       await git.pull();
+
+//       const tags = await git.tags();
+//       return tags.latest;
+//     } catch (error) {
+//       console.error('Error getting tags:', error);
+//       return null;
+//     }
+//   },
+// }
+
+// exports.Files = {
+  
+//   zipDirectory: async function (sourceDir, outPath) {
+//     const output = fs.createWriteStream(outPath);
+//     const archive = archiver('zip', { zlib: { level: 9 } });
+
+//     return new Promise((resolve, reject) => {
+//       output.on('close', () => resolve(outPath));
+//       archive.on('error', (err) => reject(err));
+//       archive.pipe(output);
+//       archive.directory(sourceDir, false);
+//       archive.finalize();
+//     });
+//   },
+  
+// }

@@ -1,0 +1,97 @@
+#!/bin/bash
+
+Version_Latest="1.0.0"
+
+SSL="true"
+HOST_NAME="bookstoreweb.fahasa.com"
+PORT="443"
+
+# SSL="FALSE"
+# HOST_NAME="172.27.1.189"
+# PORT="80"
+PROTOCOL="http"
+
+if [ "$SSL" == "true" ]; then
+  PROTOCOL="https"
+fi
+
+HOST_URL=$PROTOCOL"://"$HOST_NAME":"$PORT
+
+# ZIP_URL="https://bookstoreweb.fahasa.com/api/public/download/bookstoreapp/bookstoreapp-v1.0.6.zip"
+ZIP_URL="$HOST_URL/api/public/download/bookstoreapp/bookstoreapp-v"$Version_Latest".zip"
+ZIP_FILE="/tmp/BookstoreApp-v"$Version_Latest".zip"
+EXTRACT_DIR="/tmp/bookstoreapp"
+
+echo "Downloading zip file...$ZIP_URL"
+
+# Tải file ZIP
+echo "Downloading zip file...$ZIP_URL"
+curl -o "$ZIP_FILE" "$ZIP_URL"
+
+# Kiểm tra nếu file tải về thành công
+if [ $? -eq 0 ]; then
+  echo "Downloaded file saved to: $ZIP_FILE"
+else
+  echo "Error downloading file. Exiting."
+  exit 1
+fi
+
+# Giải nén file ZIP
+echo "Unzipping file..."
+
+if [ -d $EXTRACT_DIR ]; then
+  rm -Rf "$EXTRACT_DIR"
+fi
+
+mkdir "$EXTRACT_DIR"
+unzip -o "$ZIP_FILE" -d "$EXTRACT_DIR"
+
+# Kiểm tra nếu giải nén thành công
+if [ $? -eq 0 ]; then
+  echo "File unzipped successfully to: $EXTRACT_DIR"
+else
+  echo "Error unzipping file. Exiting."
+  exit 1
+fi
+
+echo "<---Cung cấp thông tin thiết bị--->"
+# set env
+while true; do
+  read -p "Nhập mã nhà sách: " BOOKSTORE_CODE
+
+  if [ -z "$BOOKSTORE_CODE" ]; then
+    echo "Mã nhà sách không thể để trống. Vui lòng thực hiện lại."
+  else
+    break
+  fi
+done
+
+while true; do
+  read -p "Nhập mã thiết bị: " CLIENT_CODE
+
+  if [ -z "$CLIENT_CODE" ]; then
+    echo "Mã thiết bị không thể để trống. Vui lòng thực hiện lại."
+  else
+    break
+  fi
+done
+
+read -p "Nhập mã CCDC: " SERIAL
+
+ENV_FILE="$EXTRACT_DIR/.env.local"
+echo "SSL=$SSL" > $ENV_FILE
+echo "HOST_NAME=$HOST_NAME" >> $ENV_FILE
+echo "PORT=$PORT" >> $ENV_FILE
+echo "BOOKSTORE_CODE=$BOOKSTORE_CODE" >> $ENV_FILE
+echo "CLIENT_CODE=$CLIENT_CODE" >> $ENV_FILE
+
+if [ "$SERIAL" != "" ]; then
+  echo "SERIAL=$SERIAL" >> $ENV_FILE
+fi
+
+echo "Installing..."
+cd "$EXTRACT_DIR"
+
+git restore .
+
+bash "$EXTRACT_DIR/deploy/setup.sh"

@@ -1,0 +1,13 @@
+include:
+  - project: 'public-services/ci-common'
+    ref: 'master'
+    file: 'deploy-k8s-v2.2.yml'
+    inputs:
+      CD_REPO_USER: 'gitlab-runner'
+      CD_REPO_URL: 'gitlab.fahasa.com/site-reliability-engineering/k8s-fhs-projects/automation.git'
+      REGISTRY_PROJECT: 'automation'
+      REGISTRY_REPO: 'bookstoreweb_be'
+      DEPLOY: true
+      # DEPTRACK_ENABLE: true
+      # SONAR_ENABLE: true
+      # TRIVY_ENABLE: true

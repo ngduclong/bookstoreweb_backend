@@ -1,0 +1,148 @@
+const { migrate } = require('./migrate');
+const mongoose = require('mongoose');
+const UserModel = mongoose.model('User');
+
+const { Models } = require('@/models/utils/models');
+const { Reponses } = require('@/helpers');
+
+const paginatedList = async (Model, req, res) => {
+  let { page, limit, items, sortBy = 'created', sortValue = -1, filter, equal, q, fields } = req.body;
+  sortBy = Models.parseSortBy(sortBy);
+  page = page || 1;
+  limit = parseInt(items) || 10;
+  const skip = page * limit - limit;
+
+  fields = Models.getFilter(q, (fields ? fields.split(',').map(x => x.trim()) : []));
+  let sorts = Models.getSorts(sortBy, sortValue);
+
+  // //  Query the database for a list of all results
+  // const resultsPromise = Model.find({
+  //   removed: false,
+  //   [filter]: equal,
+  //   ...fields,
+  // })
+  //   .populate({
+  //       path: 'createdBy updatedBy',
+  //       select: 'name enabled removed'
+  //   })
+  //   .skip(skip)
+  //   .limit(limit)
+  //   .sort({ [sortBy]: sortValue })
+  //   .exec();
+
+  // // Counting the total documents
+  // const countPromise = Model.countDocuments({
+  //   removed: false,
+  //   [filter]: equal,
+  //   ...fields,
+  // });
+  // // Resolving both promises
+  // const [result, count] = await Promise.all([resultsPromise, countPromise]);
+
+  // // Calculating total pages
+  // const pages = Math.ceil(count / limit);
+  // const pagination = { page, pages, count };
+
+  const query = [
+    {
+      $lookup: {
+        from: UserModel.collection.name,
+        localField: 'createdBy',
+        foreignField: '_id',
+        as: 'createdByInfo'
+      }
+    },
+    {
+      $unwind: {
+        path: '$createdByInfo',
+        preserveNullAndEmptyArrays: true
+      }
+    },
+    {
+      $lookup: {
+        from: UserModel.collection.name,
+        localField: 'updatedBy',
+        foreignField: '_id',
+        as: 'updatedByInfo'
+      }
+    },
+    {
+      $unwind: {
+        path: '$updatedByInfo',
+        preserveNullAndEmptyArrays: true
+      }
+    },
+    {
+      $match: { ...fields}
+    }
+  ];
+
+  const pipeline = [
+    {
+      $match: {
+        removed: false,
+      },
+    },
+    {
+      $facet: {
+          result: [
+          ...query,
+          {
+            $project: {
+              _id: 1,
+              enabled: 1,
+              name: 1,
+              code: 1,
+              created: 1,
+              updated: 1,
+              keyword: 1,
+              createdBy: {
+                _id: '$createdByInfo._id',
+                name: '$createdByInfo.name',
+                enabled: '$createdByInfo.enabled',
+                removed: '$createdByInfo.removed',
+              },
+              updatedBy: {
+                _id: '$updatedByInfo._id',
+                name: '$updatedByInfo.name',
+                enabled: '$updatedByInfo.enabled',
+                removed: '$updatedByInfo.removed',
+              }
+            }
+          },
+          ...sorts,
+          {
+            $skip: skip
+          },
+          {
+            $limit: limit
+          }
+        ],
+        count: [
+          ...query,
+          {
+            $group: {
+              _id: '$_id',
+            },
+          },
+          {
+            $count: "totalCount"
+          }
+        ]
+      }
+    }
+  ];
+
+  const aggregationResult = await Model.aggregate(pipeline);
+
+  const result = aggregationResult[0].result;
+  const count = aggregationResult[0].count[0]?.totalCount ?? 0;
+  
+  // Calculating total pages
+  const pages = Math.ceil(count / limit);
+  const pagination = { page, pages, count };
+
+  return res.status(200).json(Reponses.success(result.map((x) => migrate(x)), pagination));
+};
+
+module.exports = paginatedList;
