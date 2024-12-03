@@ -46,7 +46,7 @@ const update = async (Model, req, res) => {
     'updated': updated,
     'updatedBy': req.user.id,
     'keywordShort': keyword,
-    'keyword': Texts.join([Dates.format(item.created, true), Dates.format(updated, true), keyword]),
+    'keyword': Texts.join([Dates.format(item.created, true), Dates.format(updated, true), `${volume} %`, `${enviroment}`, keyword]),
   };
 
   const result = await Model.findOneAndUpdate({ _id: id, removed: false }, body, {

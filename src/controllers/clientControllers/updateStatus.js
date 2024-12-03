@@ -60,7 +60,7 @@ const updateStatus = async (req, res) => {
       'info' : info,
       'online': new Date(),
       'keywordShort': keyword,
-      'keyword': Texts.join([Dates.format(client.created, true), Dates.format(client.updated, true), keyword]),
+      'keyword': Texts.join([Dates.format(client.created, true), Dates.format(client.updated, true), `${client.volume} %`, `${client.enviroment}`, keyword]),
     };
 
     await Model.findOneAndUpdate({ _id: client.id }, body, {

@@ -43,7 +43,7 @@ const create = async (Model, req, res) => {
     'createdBy': req.user.id,
     'updatedBy': req.user.id,
     'keywordShort': keyword,
-    'keyword': Texts.join([Dates.format(created, true), keyword]),
+    'keyword': Texts.join([Dates.format(created, true), `${volume} %`, `${enviroment}`, keyword]),
   };
 
   const result = await new Model({
