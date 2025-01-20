@@ -17,7 +17,6 @@ const settingSchema = new mongoose.Schema({
   },
   settingKey: {
     type: String,
-    lowercase: true,
     required: true,
   },
   settingValue: {
@@ -35,6 +34,26 @@ const settingSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+
+  keyword: {
+    type: String,
+    required: false,
+  },
+  keywordShort: {
+    type: String,
+    required: false,
+  },
+  
+  created: {
+    type: Date,
+    default: Date.now,
+  },
+  updated: {
+    type: Date,
+    default: Date.now,
+  },
+  createdBy: { type: mongoose.Schema.ObjectId, ref: 'User' },
+  updatedBy: { type: mongoose.Schema.ObjectId, ref: 'User' },
 });
 
 module.exports = mongoose.model('Setting', settingSchema);

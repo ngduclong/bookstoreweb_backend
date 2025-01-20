@@ -20,7 +20,7 @@ const updateStatus = async (req, res) => {
 
     // get client
     if (itemBookstore?.id){
-      client = Models.parseClient(await Models.getItem(Model, { bookstore: itemBookstore.id, code: clientCode, removed: false }));
+      client = Models.parseClient(await Models.getItem(Model, { bookstore: itemBookstore.id, code: clientCode }));
       
       // kiểm tra thiết bị trong nhà sách có bị tắt hay không?
       // if (client && !itemBookstore.enabled)
@@ -39,7 +39,7 @@ const updateStatus = async (req, res) => {
 
     // Lấy thiết bị từ serial
     if (!client && !newClient && serial){
-      newClient = Models.parseClient(await Models.getItem(Model, {serial: serial, removed: false}, { 
+      newClient = Models.parseClient(await Models.getItem(Model, {serial: serial}, { 
         path: 'bookstore', 
         select: 'name code keyword enabled removed', 
         populate: {

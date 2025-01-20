@@ -1,4 +1,3 @@
-const { status } = require('@/locale/translation/en_us');
 const mongoose = require('mongoose');
 
 const schema = new mongoose.Schema({

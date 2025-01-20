@@ -41,34 +41,49 @@ const authUser = async (req, res, { user, databasePassword, password, UserPasswo
     if(user.roles){
       for (let role of user.roles){
 
-        if(role.centers){
-          if(!role.enabled || role.removed){
+        if (role.centers){
+          if (!role.enabled || role.removed)
             continue; 
-          }
 
           for (let center of role.centers){
-            if(!center.enabled || center.removed){
+            if (!center.enabled || center.removed)
               continue; 
-            }
+
+            if (!role.isShowAutoTv && !role.isShowFhubTv) 
+              continue; 
 
             const item = roles.find(x => x.code === center.code)
             if (item) {
-              if(!item['isClientEditer'] && role.isClientEditer)
+              // isShow AutoTv
+              if (!item['isShowAutoTv'] && role.isShowAutoTv)
+                item['isShowAutoTv'] = true;
+
+              if (!item['isClientEditer'] && role.isClientEditer)
                 item['isClientEditer'] = true;
               
-              if(!item['isClientGroupEditer'] && role.isClientGroupEditer)
+              if (!item['isClientGroupEditer'] && role.isClientGroupEditer)
                 item['isClientGroupEditer'] = true;
               
-              if(!item['isVideoEditer'] && role.isVideoEditer)
+              if (!item['isVideoEditer'] && role.isVideoEditer)
                 item['isVideoEditer'] = true;
 
+              // isShow FhubTv
+              if (!item['isShowFhubTv'] && role.isShowFhubTv)
+                item['isShowFhubTv'] = true;
+              
+              if (!item['isFhubTvEditer'] && role.isFhubTvEditer)
+                item['isFhubTvEditer'] = true;
+              
             } else {
               roles.push({
                 name: center.name,
                 code: center.code,
+                isShowAutoTv: role.isShowAutoTv,
                 isClientEditer: role.isClientEditer,
                 isClientGroupEditer: role.isClientGroupEditer,
                 isVideoEditer: role.isVideoEditer,
+                isShowFhubTv: role.isShowFhubTv,
+                isFhubTvEditer: role.isFhubTvEditer,
               });
             }
           }
@@ -91,6 +106,7 @@ const authUser = async (req, res, { user, databasePassword, password, UserPasswo
       .json({
         success: true,
         result: {
+          id: user.id,
           name: user.name,
           isAdmin: user.isAdmin,
           email: user.email,

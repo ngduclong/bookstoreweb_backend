@@ -4,10 +4,7 @@
 
 // FS is a built in module to node that let's us read files from the system we're running on
 const fs = require('fs');
-const archiver = require('archiver');
 const currency = require('currency.js');
-const simpleGit = require('simple-git');
-const git = simpleGit();
 
 // moment.js is a handy library for displaying dates. We need this in our templates to display things like "Posted 5 minutes ago"
 exports.moment = require('moment');
@@ -94,7 +91,15 @@ exports.Validates = {
 
 exports.Reponses = {
 
-  success: function(data, pagination = {}){
+  success: function(data){
+    return {
+          success: true,
+          result: data,
+          message: 'Successfully',
+      };
+  },
+
+  success: function(data, pagination){
     return {
           success: true,
           result: data,
@@ -344,58 +349,22 @@ exports.Dates = {
   }
 };
 
-// exports.Updates = {
+exports.Files = {
+
+  remove(filePath){
+    if (!filePath) return;
+
+    if (filePath.startsWith('/api/'))
+      filePath = filePath.replace('/api/','src/');
+
+    if (fs.existsSync(filePath))
+      fs.unlink(filePath, (err) => {
+        if (err)
+          console.error(`Error deleting file ${filePath}:`, err);
+        else
+          console.log(`Deleted file: ${filePath}`);
+      });
+  }
+
+};
   
-//   getLatestGitTag: async function(remoteRepoUrl, localRepoPath, isReClone = false) {
-//     try {
-      
-//       console.log('BookstoreApp branch: ' + process.env.BOOKSTORE_APP_BRANCH);
-//       console.log('localRepoPath: ' + localRepoPath);
-
-      
-//       if (fs.existsSync(localRepoPath) && isReClone){
-//         fs.rmdirSync(localRepoPath, { recursive: true, force: true });
-//       }
-
-//       if (!fs.existsSync(localRepoPath)){
-//         fs.mkdirSync(localRepoPath);
-//         console.log('clone: ' + remoteRepoUrl);
-//         await git.clone(remoteRepoUrl, localRepoPath);
-//       }
-
-//       if (typeof process.env.BOOKSTORE_APP_BRANCH != 'string') {
-//         process.env.BOOKSTORE_APP_BRANCH = 'staging';
-//         console.log('Change to branch: ' + process.env.BOOKSTORE_APP_BRANCH);
-//       }
-
-//       await git.cwd(localRepoPath);
-//       await git.remote(['set-url', 'origin', remoteRepoUrl]);
-//       await git.fetch('origin');
-//       await git.checkout(process.env.BOOKSTORE_APP_BRANCH);
-//       await git.pull();
-
-//       const tags = await git.tags();
-//       return tags.latest;
-//     } catch (error) {
-//       console.error('Error getting tags:', error);
-//       return null;
-//     }
-//   },
-// }
-
-// exports.Files = {
-  
-//   zipDirectory: async function (sourceDir, outPath) {
-//     const output = fs.createWriteStream(outPath);
-//     const archive = archiver('zip', { zlib: { level: 9 } });
-
-//     return new Promise((resolve, reject) => {
-//       output.on('close', () => resolve(outPath));
-//       archive.on('error', (err) => reject(err));
-//       archive.pipe(output);
-//       archive.directory(sourceDir, false);
-//       archive.finalize();
-//     });
-//   },
-  
-// }

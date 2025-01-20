@@ -14,6 +14,8 @@ const fileFilterMiddleware = ({ type = 'default', mimetype }) => {
     'application/pdf',
     'application/zip',
     'application/vnd.rar',
+    'application/vnd.android.package-archive',
+    'application/x-zip-compressed',
     'video/mp4',
     'video/x-msvideo',
     'audio/mpeg',

@@ -25,6 +25,7 @@ const uploadSchema = new mongoose.Schema({
   fileType: {
     type: String,
     enum: [
+      'apk',
       'jpeg',
       'jpg',
       'png',

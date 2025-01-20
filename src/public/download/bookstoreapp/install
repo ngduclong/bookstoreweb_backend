@@ -1,25 +1,50 @@
 #!/bin/bash
 
-Version_Latest="1.0.0"
-
 SSL="true"
 HOST_NAME="bookstoreweb.fahasa.com"
 PORT="443"
+PROTOCOL="https"
 
-# SSL="FALSE"
-# HOST_NAME="172.27.1.189"
-# PORT="80"
-PROTOCOL="http"
+while true; do
+  echo "Chọn FhubTv Agent Server:"
+  echo "1. Production"
+  echo "2. Staging"
+  echo "3. Development"
+  read -p "Nhập lựa chọn của bạn (1/3): " choice
 
-if [ "$SSL" == "true" ]; then
-  PROTOCOL="https"
+  case $choice in
+    1)
+      HostUrl="https://bookstoreweb.fahasa.com"
+      break
+      ;;
+    2)
+      HOST_NAME="bookstoreweb-staging.fahasa.com"
+      break
+      ;;
+    3)
+      SSL="FALSE"
+      HOST_NAME="172.27.4.63"
+      PORT="80"
+      break
+      ;;
+    *)
+      echo "Lựa chọn không hợp lệ, vui lồng chọn lại!"
+      echo "------------------"
+  esac
+done
+
+if [ "$SSL" != "true" ]; then
+  PROTOCOL="http"
 fi
 
 HOST_URL=$PROTOCOL"://"$HOST_NAME":"$PORT
 
-# ZIP_URL="https://bookstoreweb.fahasa.com/api/public/download/bookstoreapp/bookstoreapp-v1.0.6.zip"
-ZIP_URL="$HOST_URL/api/public/download/bookstoreapp/bookstoreapp-v"$Version_Latest".zip"
-ZIP_FILE="/tmp/BookstoreApp-v"$Version_Latest".zip"
+response=$(curl -s -X POST -H "Content-Type: application/json" \
+  -d '{"key": "value"}' \
+  "$HOST_URL/api/client/check-update")
+
+ZIP_URL="$HOST_URL$(echo "$response" | jq -r '.result.url')"
+ZIP_FILE="/tmp/$(basename "$ZIP_URL")"
 EXTRACT_DIR="/tmp/bookstoreapp"
 
 echo "Downloading zip file...$ZIP_URL"

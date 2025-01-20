@@ -39,10 +39,11 @@ app.use(compression());
 
 app.use('/api/client', clientApi);
 app.use('/api/', coreAuthRouter);
-app.use('/api/app', adminAuth.isValidAuthToken, coreApiRouter);
+app.use('/api/profile', adminAuth.isValidAuthToken, coreApiRouter);
 app.use('/api/app', adminAuth.isValidAuthToken, appApiRouter);
 app.use('/api/admin', adminAuth.isValidAuthToken, adminApiRouter);
 app.use('/api/public', corePublicRouter);
+
 
 // If that above routes didnt work, we 404 them and forward to error handler
 app.use(errorHandlers.notFound);

@@ -5,3 +5,4 @@ notes.md
 .*.local
 
 *.pdf
+src/public/uploads/*

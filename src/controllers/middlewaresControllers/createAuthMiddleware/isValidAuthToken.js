@@ -28,7 +28,7 @@ const isValidAuthToken = async (req, res, next, { userModel, jwtSecret = 'JWT_SE
     const userPasswordPromise = UserPassword.findOne({ user: verified.id, removed: false });
     const userPromise = User.findOne({ _id: verified.id, removed: false }).populate({
       path: 'roles',
-      select: 'name isClientEditer isClientGroupEditer isVideoEditer enabled removed centers',
+      select: 'name isShowAutoTv isClientEditer isClientGroupEditer isVideoEditer isShowFhubTv isFhubTvEditer enabled removed centers',
       populate: {
         path: 'centers',
         select: 'name code enabled removed',
@@ -73,34 +73,49 @@ const isValidAuthToken = async (req, res, next, { userModel, jwtSecret = 'JWT_SE
     if (user.roles){
       for (const role of user.roles){
 
-        if(role.centers){
-          if(!role.enabled || role.removed){
+        if (role.centers){
+          if (!role.enabled || role.removed)
             continue; 
-          }
 
           for (let center of role.centers){
-            if(!center.enabled || center.removed){
+            if (!center.enabled || center.removed)
               continue; 
-            }
+
+            if (!role.isShowAutoTv && !role.isShowFhubTv) 
+              continue; 
 
             const item = roles.find(x => x.code === center.code)
             if (item) {
-              if(!item['isClientEditer'] && role.isClientEditer)
+              // isShow AutoTv
+              if (!item['isShowAutoTv'] && role.isShowAutoTv)
+                item['isShowAutoTv'] = true;
+
+              if (!item['isClientEditer'] && role.isClientEditer)
                 item['isClientEditer'] = true;
               
-              if(!item['isClientGroupEditer'] && role.isClientGroupEditer)
+              if (!item['isClientGroupEditer'] && role.isClientGroupEditer)
                 item['isClientGroupEditer'] = true;
               
-              if(!item['isVideoEditer'] && role.isVideoEditer)
+              if (!item['isVideoEditer'] && role.isVideoEditer)
                 item['isVideoEditer'] = true;
 
+              // isShow FhubTv
+              if (!item['isShowFhubTv'] && role.isShowFhubTv)
+                item['isShowFhubTv'] = true;
+              
+              if (!item['isFhubTvEditer'] && role.isFhubTvEditer)
+                item['isFhubTvEditer'] = true;
+              
             } else {
               roles.push({
                 name: center.name,
                 code: center.code,
+                isShowAutoTv: role.isShowAutoTv,
                 isClientEditer: role.isClientEditer,
                 isClientGroupEditer: role.isClientGroupEditer,
                 isVideoEditer: role.isVideoEditer,
+                isShowFhubTv: role.isShowFhubTv,
+                isFhubTvEditer: role.isFhubTvEditer,
               });
             }
           }
@@ -143,19 +158,20 @@ const isValidAuthToken = async (req, res, next, { userModel, jwtSecret = 'JWT_SE
         if (controllerEdit.includes(controller)){
           switch (model){
             case 'client':
-              if (role.isClientEditer)
+              if (role.isShowAutoTv && role.isClientEditer)
                 isPassed = true;
-              
             break;
             case 'clientgroup':
-              if (role.isClientGroupEditer)
+              if (role.isShowAutoTv && role.isClientGroupEditer)
                 isPassed = true;
-
             break;
             case 'video':
-              if (role.isVideoEditer)
+              if (role.isShowAutoTv && role.isVideoEditer)
                 isPassed = true;
-
+            break;
+            case 'fhubtv':
+              if (role.isShowFhubTv && role.isFhubTvEditer)
+                isPassed = true;
             break;
           }
         } else{
@@ -163,9 +179,11 @@ const isValidAuthToken = async (req, res, next, { userModel, jwtSecret = 'JWT_SE
         }
       }
 
-      if (modelReadonly.includes(center) && !controllerEdit.includes(controller)){
+      if (modelReadonly.includes(center) && !controllerEdit.includes(controller))
         isPassed = true;
-      }
+      
+      if (req.baseUrl.startsWith('/api/profile'))
+        isPassed = true;
 
       if (!isPassed){
         return res.status(403).json({

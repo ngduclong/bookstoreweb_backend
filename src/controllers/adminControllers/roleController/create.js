@@ -8,8 +8,11 @@ const { Models } = require('@/models/utils/models');
 const { Texts, Dates, Reponses } = require('@/helpers');
 
 const create = async (Model, req, res) => {
-  let { name, isClientGroupEditer, isClientEditer, isVideoEditer, enabled} = req.body;
+  let { name, isShowFhubTv, isFhubTvEditer, isShowAutoTv, isClientGroupEditer, isClientEditer, isVideoEditer, enabled} = req.body;
   name = Texts.parser(name);
+  isShowFhubTv = isShowFhubTv ? true : false;
+  isFhubTvEditer = isFhubTvEditer ? true : false;
+  isShowAutoTv = isShowAutoTv ? true : false;
   isClientGroupEditer = isClientGroupEditer ? true : false;
   isClientEditer = isClientEditer ? true : false;
   isVideoEditer = isVideoEditer ? true : false;
@@ -37,6 +40,9 @@ const create = async (Model, req, res) => {
   const keyword = Texts.join([name]);
   const body = {
     'name': name,
+    'isShowFhubTv': isShowFhubTv,
+    'isFhubTvEditer': isFhubTvEditer,
+    'isShowAutoTv': isShowAutoTv,
     'isClientEditer': isClientEditer,
     'isClientGroupEditer': isClientGroupEditer,
     'isVideoEditer': isVideoEditer,

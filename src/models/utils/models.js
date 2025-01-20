@@ -147,7 +147,6 @@ exports.Models = {
 
     return (result.length > 0);
   },
-
   
   isVideoExist: async function(model, id = null, name = null, url = null, centerCode = ''){
     if(!name && !url && !centerCode)
@@ -318,6 +317,24 @@ exports.Models = {
     return true;
   },
 
+  //------------------------------  Setting Key
+  isSettingKeyExist: async function(model, id, settingKey){
+    if (!settingKey)
+      return false;
+
+    let fields = {};
+    if (id){
+      fields['_id'] = { '$ne' : id };
+    }
+
+    try {
+      const item = await model.findOne({...fields, settingKey: settingKey, removed: false});
+      return item ? true : false;
+    } catch(ex) {}
+
+    return false;
+  },
+
   //------------------------------  ITEM -----------------------------------
   getItems: async function(model, match = {}, populate = null){
     if (populate)
@@ -397,7 +414,6 @@ exports.Models = {
       const item = this.parseClient(await this.getItem(ClientModel, {
         bookstore: bookstoreId,
         code: clientCode,
-        removed: false,
         enabled: true,
       }));
 
@@ -428,7 +444,6 @@ exports.Models = {
       const item = this.parseClientGroup(await this.getItem(ClientGroupModel, {
         center: centerId,
         code: clientGroupCode,
-        removed: false,
         enabled: true,
       }));
 
@@ -793,6 +808,49 @@ exports.Models = {
     return result.map((x) => this.parseClient(x));
   },
 
+  // ----------------------------------- add log  ----------------------------------------
+
+  addLog: async function(body){
+    try {
+      const Model = mongoose.model('Log');
+      await new Model({
+        ...body,
+      }).save();
+      
+    } catch(err) {
+      console.log(`addLog error : ${err}`);
+    }
+  },
+
+  addLog: async function(ids, model, action, value, created, createdBy){
+    if (!(ids?.length || 0)) return;
+
+    const Model = mongoose.model('Log');
+    try {
+      const keyword = Texts.join([model, action, value]);
+      let body = {
+          'model': model,
+          'action': action,
+          'value': value,
+          'created': created,
+          'createdBy': createdBy,
+          'keywordShort': keyword,
+          'keyword': Texts.join([Dates.format(created, true), keyword]),
+        };
+
+      for (const model_id of ids) {
+        body['Center'] = body['Bookstore'] = body['Client'] = body['ClientGroup'] = body['Video'] = body['Role'] = body['User'] = body['FhubTv'] = body['Setting'] = null;
+        body[model] = model_id;
+
+        await new Model({
+          ...body,
+        }).save();
+      }
+    } catch(err) {
+      console.log(`addLog error : ${err}`);
+    }
+  },
+
   //------------------------------  PARSE -----------------------------------
   parseCenter: function (model) {
     if (!model) {
@@ -1083,6 +1141,9 @@ exports.Models = {
     if (typeof model.name !== 'undefined') { newData.name = model.name; }
     
     if (newData.id || newData.name) { 
+      if (typeof model.isShowFhubTv !== 'undefined') { newData.isShowFhubTv = model.isShowFhubTv; }
+      if (typeof model.isFhubTvEditer !== 'undefined') { newData.isFhubTvEditer = model.isFhubTvEditer; }
+      if (typeof model.isShowAutoTv !== 'undefined') { newData.isShowAutoTv = model.isShowAutoTv; }
       if (typeof model.isClientGroupEditer !== 'undefined') { newData.isClientGroupEditer = model.isClientGroupEditer; }
       if (typeof model.isClientEditer !== 'undefined') { newData.isClientEditer = model.isClientEditer; }
       if (typeof model.isVideoEditer !== 'undefined') { newData.isVideoEditer = model.isVideoEditer; }
@@ -1174,6 +1235,168 @@ exports.Models = {
     }
     
     return null;
+  },
+
+  parseFhubTv: function (model, isFlowEnabledChild = false) {
+    if (!model) {
+      return null;
+    }
+    if (model.removed) {
+      return null;
+    }
+
+    let newData = {};
+    if (model.id) {
+      newData.id = model.id;
+    } else if (model._id) {
+      newData.id = model._id;
+    }
+
+    if (typeof model.name !== 'undefined') { newData.name = model.name; }
+      
+    if (newData.id || newData.name) { 
+      if (typeof model.enviroment !== 'undefined') { newData.enviroment = model.enviroment; }
+      if (typeof model.serial !== 'undefined') { newData.serial = model.serial; }
+      if (typeof model.description !== 'undefined') { newData.description = model.description; }
+      if (typeof model.isHorizontal !== 'undefined') { newData.isHorizontal = model.isHorizontal; }
+      if (typeof model.isLock !== 'undefined') { newData.isLock = model.isLock; }
+      if (typeof model.info !== 'undefined') { newData.info = model.info; }
+      if (typeof model.action !== 'undefined') { newData.action = model.action; }
+      if (typeof model.keyword !== 'undefined') { newData.keyword = model.keyword; }
+      if (typeof model.enabled !== 'undefined') { newData.enabled = model.enabled; }
+      if (typeof model.created !== 'undefined') { newData.created = model.created; }
+      if (typeof model.updated !== 'undefined') { newData.updated= model.updated; }
+
+      if (typeof model.createdBy !== 'undefined') { 
+        newData.createdBy = this.parseUser(model.createdBy);
+      }
+      
+      if (typeof model.updatedBy !== 'undefined') { 
+        newData.updatedBy = this.parseUser(model.updatedBy);
+      }
+
+      if (newData.id || typeof model.name !== 'undefined') { newData.isOnline = Networks.isOnline(model.online); }
+      
+      if (typeof model.bookstore !== 'undefined') { 
+        newData.bookstore = this.parseBookstore(model.bookstore, true);
+        if (typeof newData.bookstore?.enabled !== 'undefined') { 
+          if(isFlowEnabledChild && !newData.bookstore?.enabled){
+            newData.enabled = false;
+          }
+        }
+        
+        if (typeof model.bookstore.center !== 'undefined') { 
+          newData.center = this.parseCenter(model.bookstore.center);
+        }
+      }
+
+      return newData;
+    }
+
+    return null;
+  },
+
+  parseSetting: function (model, isFlowEnabledChild = false) {
+    if (!model) {
+      return null;
+    }
+    if (model.removed) {
+      return null;
+    }
+
+    let newData = {};
+    if (model.id) {
+      newData.id = model.id;
+    } else if (model._id) {
+      newData.id = model._id;
+    }
+
+    if (typeof model.settingKey !== 'undefined') { newData.settingKey = model.settingKey; }
+    
+    if (newData.id) { 
+      if (typeof model.valueType !== 'undefined') { newData.valueType = model.valueType; }
+      if (typeof model.settingValue !== 'undefined') { newData.settingValue = model.settingValue; }
+      if (typeof model.keyword !== 'undefined') { newData.keyword = model.keyword; }
+      if (typeof model.enabled !== 'undefined') { newData.enabled = model.enabled; }
+      if (typeof model.created !== 'undefined') { newData.created = model.created; }
+      if (typeof model.updated !== 'undefined') { newData.updated= model.updated; }
+
+      if (typeof model.createdBy !== 'undefined') { 
+        newData.createdBy = this.parseUser(model.createdBy);
+      }
+      
+      if (typeof model.updatedBy !== 'undefined') { 
+        newData.updatedBy = this.parseUser(model.updatedBy);
+      }
+
+      return newData;
+    }
+    
+    return null;
+  },
+
+  parseLog: function (model, isFlowEnabledChild = false) {
+    if (!model) {
+      return null;
+    }
+    if (model.removed) {
+      return null;
+    }
+
+    let newData = {};
+    if (model.id) {
+      newData.id = model.id;
+    } else if (model._id) {
+      newData.id = model._id;
+    }
+
+    if (typeof model.model !== 'undefined') { newData.model = model.model; }
+    if (typeof model.model_id !== 'undefined') { newData.model_id = model.model_id; }
+    
+    if (newData.id || newData.model_id) { 
+      if (typeof model.action !== 'undefined') { newData.action = model.action; }
+      if (typeof model.value !== 'undefined') { newData.value = model.value; }
+      if (typeof model.created !== 'undefined') { newData.created = model.created; }
+
+      if (typeof model.createdBy !== 'undefined') { 
+        newData.createdBy = this.parseUser(model.createdBy);
+      }
+      
+      switch(model.model){
+        case "FhubTv":
+          if (typeof model.FhubTv === 'object') { 
+            let fhubTv = this.parseFhubTv(model.FhubTv);
+            newData.modelDetail = `${fhubTv.name} | ${fhubTv.serial}`;
+          }
+        break;
+        case "Setting":
+          if (typeof model.Setting === 'object') { 
+            let setting = this.parseSetting(model.Setting);
+            newData.modelDetail = `${setting.settingKey} | ${setting.valueType} | ${setting.settingValue} | ${setting.enabled}`;
+          }
+        break;
+      }
+      
+
+      return newData;
+    }
+    
+    return null;
+  },
+
+  parseLogDetail: function (modelName, model) {
+
+      if (typeof model === 'object'){
+        switch(modelName){
+          case "FhubTv":
+            return `${model.name ?? ''} | ${model.serial ?? ''}`;
+          case "Setting":
+            return `${model.settingKey ?? ''} | ${model.valueType ?? ''} | ${model.settingValue ?? ''} | ${model.enabled}`;
+            break;
+        }
+      }
+
+      return '';
   },
 
   getFilter: function (value, fields = []) {
@@ -1299,6 +1522,17 @@ exports.Models = {
       }
 
       if (field == 'roleStatus') {
+        
+        // isShowAutoTv
+        if (keywords.includes('autotv_active')) {
+            rs['isShowAutoTv'] = true;
+            value = value.replaceAll('autotv_active', '');
+        }
+
+        if (keywords.includes('autotv_deactive')) {
+            rs['isShowAutoTv'] = false;
+            value = value.replaceAll('autotv_deactive', '');
+        }
 
         // Client
         if (keywords.includes('client_active')) {
@@ -1332,9 +1566,60 @@ exports.Models = {
             rs['isVideoEditer'] = false;
             value = value.replaceAll('video_deactive', '');
         }
+
+        // isShowFhubTv
+        if (keywords.includes('fhubtv_active')) {
+            rs['isShowFhubTv'] = true;
+            value = value.replaceAll('fhubtv_active', '');
+        }
+
+        if (keywords.includes('fhubtv_deactive')) {
+            rs['isShowFhubTv'] = false;
+            value = value.replaceAll('fhubtv_deactive', '');
+        }
+
+        // FhubTv
+        if (keywords.includes('fhubtv_editer_active')) {
+            rs['isFhubTvEditer'] = true;
+            value = value.replaceAll('fhubtv_editer_active', '');
+        }
+
+        if (keywords.includes('fhubtv_editer_deactive')) {
+            rs['isFhubTvEditer'] = false;
+            value = value.replaceAll('fhubtv_editer_deactive', '');
+        }
         
         continue;
       }
+      
+      if (field == 'displayOrientation') {
+        if (keywords.includes('Horizontal')) {
+            rs['isHorizontal'] = true;
+            value = value.replaceAll('Horizontal', '');
+        }
+
+        if (keywords.includes('Vertical')) {
+            rs['isHorizontal'] = false;
+            value = value.replaceAll('Vertical', '');
+        }
+        continue;
+      }
+      
+      if (field == 'AutoAgentStatus') {
+        if (keywords.includes('LockAgentApp')) {
+            rs['isLock'] = true;
+            value = value.replaceAll('LockAgentApp', '');
+        }
+
+        if (keywords.includes('unLockAgentApp')) {
+            rs['isLock'] = false;
+            value = value.replaceAll('unLockAgentApp', '');
+        }
+        continue;
+      }
+
+      if (typeof rs.$or == 'undefined')
+        rs.$or = [];
 
       rs.$or.push({ [field]: { $regex: new RegExp(value, 'i') } });
     }

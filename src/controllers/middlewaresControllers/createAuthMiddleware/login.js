@@ -38,7 +38,7 @@ const login = async (req, res, { userModel }) => {
   const user = await UserModel.findOne({ email: email, removed: false })
   .populate({
       path: 'roles',
-      select: 'name isClientEditer isClientGroupEditer isVideoEditer enabled removed centers',
+      select: 'name isShowAutoTv isClientEditer isClientGroupEditer isVideoEditer isShowFhubTv isFhubTvEditer enabled removed centers',
       populate: {
         path: 'centers',
         select: 'name code enabled removed',

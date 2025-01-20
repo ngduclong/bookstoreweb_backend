@@ -12,7 +12,11 @@ const roleSchema = new Schema({
   },
 
   name: { type: String, required: true },
-  
+
+  isShowFhubTv: { type: Boolean, default: false,},
+  isFhubTvEditer: { type: Boolean, default: false,},
+
+  isShowAutoTv: { type: Boolean, default: false,},
   isClientEditer: { type: Boolean, default: false,},
   isClientGroupEditer: { type: Boolean, default: false,},
   isVideoEditer: { type: Boolean, default: false,},

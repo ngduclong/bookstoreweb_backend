@@ -1,3 +1,4 @@
+const fs = require('fs');
 const multer = require('multer');
 const path = require('path');
 const { slugify } = require('transliteration');
@@ -12,15 +13,14 @@ const singleStorageUpload = ({
 }) => {
   var diskStorage = multer.diskStorage({
     destination: function (req, file, cb) {
-      if (!entity && req.params?.centerCode) {entity = req.params.centerCode.toLowerCase();}
-      if (!entity) {entity = 'default';}
+      const uploadPath = `src/public/uploads/${entity}`;
+      if (!fs.existsSync(uploadPath)) {
+        fs.mkdirSync(uploadPath, { recursive: true });
+      }
 
-      cb(null, `src/public/uploads/${entity}`);
+      cb(null, uploadPath);
     },
     filename: function (req, file, cb) {
-      if (!entity && req.params?.centerCode) {entity = req.params.centerCode.toLowerCase();}
-      if (!entity) {entity = 'default';}
-      
       try {
         // fetching the file extension of the uploaded file
         let fileExtension = path.extname(file.originalname);
@@ -35,7 +35,7 @@ const singleStorageUpload = ({
 
         let _fileName = `${originalname}-${uniqueFileID}${fileExtension}`;
 
-        const filePath = `public/uploads/${entity}/${_fileName}`;
+        const filePath = `/api/public/uploads/${entity}/${_fileName}`;
         // saving file name and extension in request upload object
         req.upload = {
           fileName: _fileName,

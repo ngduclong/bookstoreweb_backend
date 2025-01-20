@@ -41,7 +41,6 @@ const getPlaylist = async (req, res) => {
     const item = Models.parseClient(await Models.getItem(ClientModel, {
       bookstore: bookstoreId,
       code: clientCode,
-      removed: false,
       enabled: true,
     }));
 
@@ -79,7 +78,6 @@ const getPlaylist = async (req, res) => {
     const item = Models.parseClientGroup(await Models.getItem(ClientGroupModel, {
       center: centerId,
       code: clientGroupCode,
-      removed: false,
       enabled: true,
     }));
 
