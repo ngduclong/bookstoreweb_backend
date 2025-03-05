@@ -2,6 +2,9 @@ const isValidAuthToken = require('./isValidAuthToken');
 const login = require('./login');
 const logout = require('./logout');
 
+const loginSSO = require('./sso/loginSSO');
+const logoutSSO = require('./sso/logoutSSO');
+
 const createAuthMiddleware = (userModel) => {
   let authMethods = {};
 
@@ -14,9 +17,19 @@ const createAuthMiddleware = (userModel) => {
     login(req, res, {
       userModel,
     });
+    
+  authMethods.loginSSO = (req, res, profile) =>
+    loginSSO(req, res, profile, {
+      userModel,
+    });
 
   authMethods.logout = (req, res) =>
     logout(req, res, {
+      userModel,
+    });
+
+  authMethods.logoutSSO = (req, res) =>
+    logoutSSO(req, res, {
       userModel,
     });
   return authMethods;

@@ -12,13 +12,6 @@ const authUser = async (req, res, { user, databasePassword, password, UserPasswo
     });
 
   if (isMatch === true) {
-    
-    if (!user.enabled)
-      return res.status(403).json({
-        success: false,
-        result: null,
-        message: 'The email account has been locked',
-      });
 
     const token = jwt.sign(
       {
@@ -92,17 +85,18 @@ const authUser = async (req, res, { user, databasePassword, password, UserPasswo
       roles.sort((a, b) => a.code.localeCompare(b.code));
     }
 
+    req.session.token = token;
     res
       .status(200)
-      .cookie('token', token, {
-        maxAge: req.body.remember ? 365 * 24 * 60 * 60 * 1000 : null,
-        sameSite: 'Lax',
-        httpOnly: true,
-        secure: false,
-        // domain: req.hostname,
-        path: '/',
-        Partitioned: true,
-      })
+      // .cookie('token', token, {
+      //   maxAge: req.body.remember ? 365 * 24 * 60 * 60 * 1000 : 8 * 60 * 60 * 1000,
+      //   sameSite: 'Lax',
+      //   httpOnly: true,
+      //   secure: false,
+      //   // domain: req.hostname,
+      //   path: '/',
+      //   Partitioned: true,
+      // })
       .json({
         success: true,
         result: {

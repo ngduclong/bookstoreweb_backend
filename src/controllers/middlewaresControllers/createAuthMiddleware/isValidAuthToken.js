@@ -6,7 +6,7 @@ const isValidAuthToken = async (req, res, next, { userModel, jwtSecret = 'JWT_SE
   try {
     const UserPassword = mongoose.model(userModel + 'Password');
     const User = mongoose.model(userModel);
-    const token = req.cookies.token;
+    const token = req.session.token;
     if (!token)
       return res.status(401).json({
         success: false,
@@ -62,9 +62,8 @@ const isValidAuthToken = async (req, res, next, { userModel, jwtSecret = 'JWT_SE
         jwtExpired: true,
       });
     
-    if (req.url == '/logout'){
-      const reqUserName = userModel.toLowerCase();
-      req[reqUserName] = user;
+    if (req.url == '/logout' || req.url == '/sso/logout'){
+      req.user = user;
       next();
       return;
     }
@@ -194,9 +193,8 @@ const isValidAuthToken = async (req, res, next, { userModel, jwtSecret = 'JWT_SE
         });
       } 
     }
-    
-    const reqUserName = userModel.toLowerCase();
-    req[reqUserName] = userData;
+
+    req.user = userData;
     next();
 
   } catch (error) {

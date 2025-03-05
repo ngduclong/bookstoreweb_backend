@@ -170,7 +170,10 @@ exports.Texts = {
 
   parsePassword(str){
     if (typeof str != 'string')
-      return '';
+      return Math.random().toString(36).substr(2, 12);
+
+    if (!str.trim())
+      return Math.random().toString(36).substr(2, 12);
     
     return str;
   },

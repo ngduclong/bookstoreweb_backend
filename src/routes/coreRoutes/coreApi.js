@@ -10,6 +10,8 @@ const { singleStorageUpload } = require('@/middlewares/uploadMiddleware');
 
 // //_______________________________ Admin management_______________________________
 
+router.route('/me').patch(catchErrors(adminController.myProfile));
+
 router.route('/password-update/:id').patch(catchErrors(adminController.updatePassword));
 
 //_______________________________ Admin Profile _______________________________

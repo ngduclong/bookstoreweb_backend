@@ -8,8 +8,9 @@ const { Models } = require('@/models/utils/models');
 const { Texts, Dates, Reponses } = require('@/helpers');
 
 const create = async (Model, req, res) => {
-  let { name, isShowFhubTv, isFhubTvEditer, isShowAutoTv, isClientGroupEditer, isClientEditer, isVideoEditer, enabled} = req.body;
+  let { name, code, isShowFhubTv, isFhubTvEditer, isShowAutoTv, isClientGroupEditer, isClientEditer, isVideoEditer, enabled} = req.body;
   name = Texts.parser(name);
+  code = Texts.parser(code);
   isShowFhubTv = isShowFhubTv ? true : false;
   isFhubTvEditer = isFhubTvEditer ? true : false;
   isShowAutoTv = isShowAutoTv ? true : false;
@@ -21,8 +22,8 @@ const create = async (Model, req, res) => {
   const role = Models.parseRole(req.body);
     
     // check item
-    if (await Models.isItemExist(Model, null, name, null))
-      return res.status(403).json(Reponses.error('Name role already exist'));
+    if (await Models.isItemExist(Model, null, null, code))
+      return res.status(403).json(Reponses.error('Item code already exist'));
 
     // check center
     const centerIds = role.centers.map(x => x.id);
@@ -37,9 +38,10 @@ const create = async (Model, req, res) => {
       return res.status(403).json(Reponses.error(rsBsMsg));
 
   const created = new Date();
-  const keyword = Texts.join([name]);
+  const keyword = Texts.join([name, code]);
   const body = {
     'name': name,
+    'code': code,
     'isShowFhubTv': isShowFhubTv,
     'isFhubTvEditer': isFhubTvEditer,
     'isShowAutoTv': isShowAutoTv,

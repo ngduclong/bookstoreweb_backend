@@ -17,7 +17,7 @@ const userSchema = new Schema({
     trim: true,
     required: true,
   },
-  name: { type: String, required: true },
+  name: { type: String },
   photo: {
     type: String,
     trim: true,

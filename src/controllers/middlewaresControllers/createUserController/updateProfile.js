@@ -3,8 +3,7 @@ const mongoose = require('mongoose');
 const updateProfile = async (userModel, req, res) => {
   const User = mongoose.model(userModel);
 
-  const reqUserName = userModel.toLowerCase();
-  const userProfile = req[reqUserName];
+  const userProfile = req.user;
   let updates = req.body.photo
     ? {
         email: req.body.email,

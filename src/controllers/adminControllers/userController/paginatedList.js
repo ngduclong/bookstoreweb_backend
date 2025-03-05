@@ -103,6 +103,7 @@ const paginatedList = async (Model, req, res) => {
                 $addToSet: {
                   _id: '$roleInfo._id',
                   name: '$roleInfo.name',
+                  code: '$roleInfo.code',
                   keyword: '$roleInfo.keyword',
                   enabled: '$roleInfo.enabled',
                   removed: '$roleInfo.removed',

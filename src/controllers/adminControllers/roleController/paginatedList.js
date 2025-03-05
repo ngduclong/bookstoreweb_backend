@@ -93,6 +93,7 @@ const paginatedList = async (Model, req, res) => {
               _id: '$_id',
               enabled: { $first: '$enabled' },
               name: { $first: '$name' },
+              code: { $first: '$code' },
               isShowFhubTv: { $first: '$isShowFhubTv' },
               isFhubTvEditer: { $first: '$isFhubTvEditer' },
               isShowAutoTv: { $first: '$isShowAutoTv' },

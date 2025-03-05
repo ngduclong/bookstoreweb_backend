@@ -3,7 +3,7 @@ const { Reponses } = require('@/helpers');
 
 const updatePassword = async (userModel, req, res) => {
 
-  const userProfile = req[userModel.toLowerCase()];
+  const userProfile = req.user;
 
   let { newPassword } = req.body;
   

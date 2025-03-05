@@ -12,6 +12,10 @@ const roleSchema = new Schema({
   },
 
   name: { type: String, required: true },
+  code: {
+    type: String,
+    required: true,
+  },
 
   isShowFhubTv: { type: Boolean, default: false,},
   isFhubTvEditer: { type: Boolean, default: false,},

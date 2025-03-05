@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const logout = async (req, res, { userModel }) => {
   const UserPassword = mongoose.model(userModel + 'Password');
 
-  const token = req.cookies.token;
+  const token = req.session.token;
   await UserPassword.findOneAndUpdate(
     { user: req.user._id },
     { $pull: { loggedSessions: token } },
@@ -12,15 +12,16 @@ const logout = async (req, res, { userModel }) => {
     }
   ).exec();
 
+  req.session.token = null;
   res
-    .clearCookie('token', {
-      maxAge: null,
-      sameSite: 'none',
-      httpOnly: true,
-      secure: true,
-      domain: req.hostname,
-      Path: '/',
-    })
+    // .clearCookie('token', {
+    //   maxAge: null,
+    //   sameSite: 'none',
+    //   httpOnly: true,
+    //   secure: true,
+    //   domain: req.hostname,
+    //   Path: '/',
+    // })
     .json({
       success: true,
       result: {},

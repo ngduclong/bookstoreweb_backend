@@ -890,11 +890,11 @@ exports.Models = {
     return null;
   },
 
-  parseBookstore: function (model, isFlowEnabledChild = false) {
+  parseBookstore: function (model, isFlowEnabledChild = false, unsetItemRemoved = true) {
     if (!model) {
       return null;
     }
-    if (model.removed) {
+    if (model.removed && unsetItemRemoved) {
       return null;
     }
 
@@ -936,11 +936,11 @@ exports.Models = {
     return null;
   },
 
-  parseClient: function (model, isFlowEnabledChild = false) {
+  parseClient: function (model, isFlowEnabledChild = false, unsetItemRemoved = true) {
     if (!model) {
       return null;
     }
-    if (model.removed) {
+    if (model.removed && unsetItemRemoved) {
       return null;
     }
 
@@ -993,11 +993,11 @@ exports.Models = {
     return null;
   },
 
-  parseClientGroup: function (model, isFlowEnabledChild = false) {
+  parseClientGroup: function (model, isFlowEnabledChild = false, unsetItemRemoved = true) {
     if (!model) {
       return null;
     }
-    if (model.removed) {
+    if (model.removed && unsetItemRemoved) {
       return null;
     }
 
@@ -1050,11 +1050,11 @@ exports.Models = {
     return null;
   },
 
-  parseVideo: function (model, isFlowEnabledChild = false) {
+  parseVideo: function (model, isFlowEnabledChild = false, unsetItemRemoved = true) {
     if (!model) {
       return null;
     }
-    if (model.removed) {
+    if (model.removed && unsetItemRemoved) {
       return null;
     }
 
@@ -1123,11 +1123,11 @@ exports.Models = {
     return null;
   },
   
-  parseRole: function (model, isFlowEnabledChild = false) {
+  parseRole: function (model, isFlowEnabledChild = false, unsetItemRemoved = true) {
     if (!model) {
       return null;
     }
-    if (model.removed) {
+    if (model.removed && unsetItemRemoved) {
       return null;
     }
 
@@ -1141,6 +1141,7 @@ exports.Models = {
     if (typeof model.name !== 'undefined') { newData.name = model.name; }
     
     if (newData.id || newData.name) { 
+      if (typeof model.code !== 'undefined') { newData.code = model.code; }
       if (typeof model.isShowFhubTv !== 'undefined') { newData.isShowFhubTv = model.isShowFhubTv; }
       if (typeof model.isFhubTvEditer !== 'undefined') { newData.isFhubTvEditer = model.isFhubTvEditer; }
       if (typeof model.isShowAutoTv !== 'undefined') { newData.isShowAutoTv = model.isShowAutoTv; }
@@ -1186,11 +1187,11 @@ exports.Models = {
     return null;
   },
   
-  parseUser: function (model, isFlowEnabledChild = false) {
+  parseUser: function (model, isFlowEnabledChild = false, unsetItemRemoved = true) {
     if (!model) {
       return null;
     }
-    if (model.removed) {
+    if (model.removed && unsetItemRemoved) {
       return null;
     }
 
@@ -1237,11 +1238,11 @@ exports.Models = {
     return null;
   },
 
-  parseFhubTv: function (model, isFlowEnabledChild = false) {
+  parseFhubTv: function (model, isFlowEnabledChild = false, unsetItemRemoved = true) {
     if (!model) {
       return null;
     }
-    if (model.removed) {
+    if (model.removed && unsetItemRemoved) {
       return null;
     }
 
@@ -1296,11 +1297,11 @@ exports.Models = {
     return null;
   },
 
-  parseSetting: function (model, isFlowEnabledChild = false) {
+  parseSetting: function (model, isFlowEnabledChild = false, unsetItemRemoved = true) {
     if (!model) {
       return null;
     }
-    if (model.removed) {
+    if (model.removed && unsetItemRemoved) {
       return null;
     }
 
@@ -1365,13 +1366,13 @@ exports.Models = {
       switch(model.model){
         case "FhubTv":
           if (typeof model.FhubTv === 'object') { 
-            let fhubTv = this.parseFhubTv(model.FhubTv);
+            let fhubTv = this.parseFhubTv(model.FhubTv, isFlowEnabledChild, false);
             newData.modelDetail = `${fhubTv.name} | ${fhubTv.serial}`;
           }
         break;
         case "Setting":
           if (typeof model.Setting === 'object') { 
-            let setting = this.parseSetting(model.Setting);
+            let setting = this.parseSetting(model.Setting, isFlowEnabledChild, false);
             newData.modelDetail = `${setting.settingKey} | ${setting.valueType} | ${setting.settingValue} | ${setting.enabled}`;
           }
         break;
