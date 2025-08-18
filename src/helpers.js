@@ -285,14 +285,16 @@ exports.Texts = {
 
 
 
+
 exports.Networks = {
+  onlineSecond: 10,
 
   isOnline(online){
     let rs = false;
     if(!online){
       return rs;
     }
-    const onlineTime = new Date((new Date()).getTime() - (process.env.ONLINE_SECOND * 1000));
+    const onlineTime = new Date((new Date()).getTime() - (this.onlineSecond * 1000));
 
     if(online > onlineTime){
       rs = true;
@@ -301,7 +303,7 @@ exports.Networks = {
   },
   
   onlineDate(){
-    return new Date((new Date()).getTime() - (process.env.ONLINE_SECOND * 1000));
+    return new Date((new Date()).getTime() - (this.onlineSecond * 1000));
   },
 };
 
