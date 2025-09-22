@@ -1694,9 +1694,9 @@ exports.Models = {
     if (!url.endsWith('.mp4'))
       return false;
 
-    let allowPrefixUrls = ['https://fhub-media.hn.ss.bfcplatform.vn']
-    if (process.env.ALLOW_VIDEO_URLS)
-      allowPrefixUrls = process.env.ALLOW_VIDEO_URLS.split(',');
+    let allowPrefixUrls = ['https://fhub-media.hn.ss.bfcplatform.vn', 'https://35115.oss.swiftserve.com']
+    // if (process.env.ALLOW_VIDEO_URLS)
+    //   allowPrefixUrls = process.env.ALLOW_VIDEO_URLS.split(',');
 
     return allowPrefixUrls.some(prefix => url.startsWith(prefix));
   },

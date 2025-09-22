@@ -23,7 +23,7 @@ while true; do
       ;;
     3)
       SSL="FALSE"
-      HOST_NAME="172.27.4.63"
+      HOST_NAME="172.27.4.51"
       PORT="80"
       break
       ;;
@@ -41,7 +41,7 @@ HOST_URL=$PROTOCOL"://"$HOST_NAME":"$PORT
 
 response=$(curl -s -X POST -H "Content-Type: application/json" \
   -d '{"key": "value"}' \
-  "$HOST_URL/api/client/check-update")
+  "$HOST_URL/api/client/scanner/check-update")
 
 ZIP_URL="$HOST_URL$(echo "$response" | jq -r '.result.url')"
 ZIP_FILE="/tmp/$(basename "$ZIP_URL")"
@@ -81,27 +81,38 @@ fi
 
 echo "<---Cung cấp thông tin thiết bị--->"
 # set env
-while true; do
-  read -p "Nhập mã nhà sách: " BOOKSTORE_CODE
+BOOKSTORE_CODE="_"
+CLIENT_CODE="_"
 
-  if [ -z "$BOOKSTORE_CODE" ]; then
-    echo "Mã nhà sách không thể để trống. Vui lòng thực hiện lại."
+# while true; do
+#   read -p "Nhập mã nhà sách: " BOOKSTORE_CODE
+
+#   if [ -z "$BOOKSTORE_CODE" ]; then
+#     echo "Mã nhà sách không thể để trống. Vui lòng thực hiện lại."
+#   else
+#     break
+#   fi
+# done
+
+# while true; do
+#   read -p "Nhập mã thiết bị: " CLIENT_CODE
+
+#   if [ -z "$CLIENT_CODE" ]; then
+#     echo "Mã thiết bị không thể để trống. Vui lòng thực hiện lại."
+#   else
+#     break
+#   fi
+# done
+
+while true; do
+  read -p "Nhập mã CCDC: " SERIAL
+
+  if [ -z "$SERIAL" ]; then
+    echo "Mã CCDC không thể để trống. Vui lòng thực hiện lại."
   else
     break
   fi
 done
-
-while true; do
-  read -p "Nhập mã thiết bị: " CLIENT_CODE
-
-  if [ -z "$CLIENT_CODE" ]; then
-    echo "Mã thiết bị không thể để trống. Vui lòng thực hiện lại."
-  else
-    break
-  fi
-done
-
-read -p "Nhập mã CCDC: " SERIAL
 
 ENV_FILE="$EXTRACT_DIR/.env.local"
 echo "SSL=$SSL" > $ENV_FILE
@@ -109,10 +120,7 @@ echo "HOST_NAME=$HOST_NAME" >> $ENV_FILE
 echo "PORT=$PORT" >> $ENV_FILE
 echo "BOOKSTORE_CODE=$BOOKSTORE_CODE" >> $ENV_FILE
 echo "CLIENT_CODE=$CLIENT_CODE" >> $ENV_FILE
-
-if [ "$SERIAL" != "" ]; then
-  echo "SERIAL=$SERIAL" >> $ENV_FILE
-fi
+echo "SERIAL=$SERIAL" >> $ENV_FILE
 
 echo "Installing..."
 cd "$EXTRACT_DIR"
