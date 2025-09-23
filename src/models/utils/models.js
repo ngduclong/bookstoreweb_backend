@@ -972,7 +972,10 @@ exports.Models = {
         newData.updatedBy = this.parseUser(model.updatedBy);
       }
 
-      if (newData.id || typeof model.name !== 'undefined') { newData.isOnline = Networks.isOnline(model.online); }
+      if (newData.id || typeof model.name !== 'undefined') {
+        newData.isOnline = Networks.isOnline(model.online); 
+        newData.lastOnlineTime = model.online;
+      }
       
       if (typeof model.bookstore !== 'undefined') { 
         newData.bookstore = this.parseBookstore(model.bookstore, true);
@@ -1276,7 +1279,10 @@ exports.Models = {
         newData.updatedBy = this.parseUser(model.updatedBy);
       }
 
-      if (newData.id || typeof model.name !== 'undefined') { newData.isOnline = Networks.isOnline(model.online); }
+      if (newData.id || typeof model.name !== 'undefined') {
+        newData.isOnline = Networks.isOnline(model.online);
+        newData.lastOnlineTime = model.online;
+      }
       
       if (typeof model.bookstore !== 'undefined') { 
         newData.bookstore = this.parseBookstore(model.bookstore, true);
