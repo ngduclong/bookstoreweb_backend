@@ -18,6 +18,14 @@ const schema = new mongoose.Schema({
     type: String,
     required: false,
   },
+  uptimeMins: {
+    type: String,
+    required: false,
+  },
+  uptime: {
+    type: String,
+    required: false,
+  },
   description: {
     type: String,
     trim: true,

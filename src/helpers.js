@@ -162,10 +162,10 @@ exports.Texts = {
   parser(str){
     rs = '';
     try {
-        str = str.trim();
+        rs = str.trim();
     } catch(ex) {}
 
-    return str;
+    return rs;
   },
 
   parsePassword(str){
@@ -289,14 +289,17 @@ exports.Texts = {
 exports.Networks = {
   onlineSecond: 10,
 
+  getOnlineExpireTime(){
+    return this.onlineSecond * 1000;
+  },
+
   isOnline(online){
     let rs = false;
-    if(!online){
+    if (!online){
       return rs;
     }
-    const onlineTime = new Date((new Date()).getTime() - (this.onlineSecond * 1000));
 
-    if(online > onlineTime){
+    if (online > this.onlineDate()){
       rs = true;
     }
     return rs;
@@ -351,7 +354,28 @@ exports.Dates = {
       return parsedDate;
     }
     return date;
+  },
+
+  formatUptime(minutesStr) {
+    if (minutesStr == undefined || minutesStr == null || minutesStr == '') return '';
+    
+    let rs = '';
+    let uptimeInt = parseInt(minutesStr);
+    if (!isNaN(uptimeInt)){
+      let minutes = uptimeInt;
+      let hours = Math.floor(minutes / 60);
+      let days = Math.floor(hours / 24);
+      
+      minutes = uptimeInt % 60;
+      hours = hours % 24;
+
+      if (days > 0) rs = `${days} ngày ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+      else rs = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    }
+
+    return rs;
   }
+
 };
 
 exports.Files = {

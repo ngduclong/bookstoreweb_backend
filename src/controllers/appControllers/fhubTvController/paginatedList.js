@@ -6,7 +6,7 @@ const BookstoreModel = mongoose.model('Bookstore');
 const UserModel = mongoose.model('User');
 
 const { Models } = require('@/models/utils/models');
-const { Texts, Reponses } = require('@/helpers');
+const { Texts, Reponses, Networks } = require('@/helpers');
 
 const paginatedList = async (Model, req, res) => {
   const code = req.params.code == 'all' ? '' : Texts.parseCode(req.params.code);
@@ -19,10 +19,11 @@ const paginatedList = async (Model, req, res) => {
 
   fields = Models.getFilter(q, (fields ? fields.split(',').map(x => x.trim()) : []));
   let sorts = Models.getSorts(sortBy, sortValue);
-
+  
   if (code)
     fields['centerInfo.code'] = code;
 
+  const now = new Date();
   const query = [
     {
       $lookup: {
@@ -107,6 +108,20 @@ const paginatedList = async (Model, req, res) => {
               isLock: 1,
               info: 1,
               online: 1,
+              uptime: {
+                $cond: {
+                  if: { $lte: [{ $subtract: [now, "$online"] }, Networks.getOnlineExpireTime()] },
+                  then: "$uptime",
+                  else: ''
+                }
+              },
+              uptimeMins: {
+                $cond: {
+                  if: { $lte: [{ $subtract: [now, "$online"] }, Networks.getOnlineExpireTime()] },
+                  then: "$uptimeMins",
+                  else: ''
+                }
+              },
               created: 1,
               updated: 1,
               keyword: 1,

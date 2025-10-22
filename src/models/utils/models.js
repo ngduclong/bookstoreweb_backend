@@ -1265,6 +1265,7 @@ exports.Models = {
       if (typeof model.isHorizontal !== 'undefined') { newData.isHorizontal = model.isHorizontal; }
       if (typeof model.isLock !== 'undefined') { newData.isLock = model.isLock; }
       if (typeof model.info !== 'undefined') { newData.info = model.info; }
+      if (typeof model.uptime !== 'undefined') { newData.uptime = model.uptime; }
       if (typeof model.action !== 'undefined') { newData.action = model.action; }
       if (typeof model.keyword !== 'undefined') { newData.keyword = model.keyword; }
       if (typeof model.enabled !== 'undefined') { newData.enabled = model.enabled; }
@@ -1512,6 +1513,17 @@ exports.Models = {
             value = value.replaceAll('expired', '');
           }
         }
+        continue;
+      }
+
+      if (field == 'uptime') {
+        if (typeof rs.$or == 'undefined') rs.$or = [];
+        
+        rs.$or.push({
+            'online': { $gt: Networks.onlineDate() },
+            [field]: {$regex: new RegExp(value, 'i')}
+        });
+
         continue;
       }
 
