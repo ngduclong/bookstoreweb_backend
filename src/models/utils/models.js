@@ -1266,6 +1266,8 @@ exports.Models = {
       if (typeof model.isLock !== 'undefined') { newData.isLock = model.isLock; }
       if (typeof model.info !== 'undefined') { newData.info = model.info; }
       if (typeof model.uptime !== 'undefined') { newData.uptime = model.uptime; }
+      if (typeof model.videoFiles !== 'undefined') { newData.videoFiles = Texts.parseVideoFiles(model.videoFiles, false);}
+      if (typeof model.videoSize !== 'undefined') { newData.videoSize = model.videoSize; }
       if (typeof model.action !== 'undefined') { newData.action = model.action; }
       if (typeof model.keyword !== 'undefined') { newData.keyword = model.keyword; }
       if (typeof model.enabled !== 'undefined') { newData.enabled = model.enabled; }

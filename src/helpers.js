@@ -198,6 +198,25 @@ exports.Texts = {
       .trim()
       .replace(/\s+/g, '_');
   },
+  
+  parseVideoFiles: function (value = '', isFormat = true) {
+    if (!value) return [];
+
+    if (!isFormat) return value.split('\n');
+
+    return value
+      .replace(/\\/g, '')
+      .split('\n')
+      .map(x => x.trim())
+      .filter(x => !x.includes('ls -1'))
+      .sort((a, b) => a.localeCompare(b));
+  },
+
+  addIndexToArray: function (values = []) {
+    return values.map((item, index) => { 
+      return `${(index + 1).toString().padStart(2, '0')}. ${item.trim()}`;
+    });
+  },
 
   parseJson: function(value, toStringAll = false) {
     try {

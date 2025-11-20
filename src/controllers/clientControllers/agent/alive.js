@@ -6,9 +6,10 @@ const { Models } = require('@/models/utils/models');
 const { Texts, Dates, Reponses } = require('@/helpers');
 
 const alive = async (req, res) => {
-  let { serial, uptime, info} = (req.body);
+  let { serial, uptime, videoFiles, info} = (req.body);
   info = Texts.parser(info);
   uptime = Texts.parser(uptime);
+  videoFiles = Texts.parseVideoFiles(videoFiles);
   
   let client = Models.parseFhubTv(await Models.getItem(Model, { serial: serial, removed: false }));
   
@@ -18,6 +19,8 @@ const alive = async (req, res) => {
       'info' : info,
       'uptimeMins': uptime,
       'uptime': Dates.formatUptime(uptime),
+      'videoFiles': videoFiles.length > 1 ? videoFiles.join('\n') : videoFiles[0] || '',
+      'videoSize': videoFiles.length,
       'online': new Date(),
       'keywordShort': keyword,
       'keyword': Texts.join([Dates.format(client.created, true), Dates.format(client.updated, true), keyword]),

@@ -26,6 +26,14 @@ const schema = new mongoose.Schema({
     type: String,
     required: false,
   },
+  videoFiles: {
+    type: String,
+    required: false,
+  },
+  videoSize: {
+    type: String,
+    required: false,
+  },
   description: {
     type: String,
     trim: true,

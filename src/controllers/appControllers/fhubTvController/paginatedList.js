@@ -122,6 +122,8 @@ const paginatedList = async (Model, req, res) => {
                   else: ''
                 }
               },
+              videoFiles: 1,
+              videoSize: 1,
               created: 1,
               updated: 1,
               keyword: 1,
