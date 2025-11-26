@@ -19,7 +19,7 @@ const schema = new mongoose.Schema({
     required: false,
   },
   uptimeMins: {
-    type: String,
+    type: Number,
     required: false,
   },
   uptime: {
@@ -31,7 +31,7 @@ const schema = new mongoose.Schema({
     required: false,
   },
   videoSize: {
-    type: String,
+    type: Number,
     required: false,
   },
   description: {

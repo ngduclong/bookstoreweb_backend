@@ -17,10 +17,10 @@ const alive = async (req, res) => {
     const keyword = Texts.join([client.name, client.serial, client.description , info]);
     const body = {
       'info' : info,
-      'uptimeMins': uptime,
+      'uptimeMins': uptime === '' ? 0 : parseInt(uptime),
       'uptime': Dates.formatUptime(uptime),
       'videoFiles': videoFiles.length > 1 ? videoFiles.join('\n') : videoFiles[0] || '',
-      'videoSize': videoFiles.length,
+      'videoSize': videoFiles.length ? parseInt(videoFiles.length) : undefined,
       'online': new Date(),
       'keywordShort': keyword,
       'keyword': Texts.join([Dates.format(client.created, true), Dates.format(client.updated, true), keyword]),

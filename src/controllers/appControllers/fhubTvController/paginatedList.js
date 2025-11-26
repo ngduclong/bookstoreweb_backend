@@ -119,7 +119,7 @@ const paginatedList = async (Model, req, res) => {
                 $cond: {
                   if: { $lte: [{ $subtract: [now, "$online"] }, Networks.getOnlineExpireTime()] },
                   then: "$uptimeMins",
-                  else: ''
+                  else: 0
                 }
               },
               videoFiles: 1,
