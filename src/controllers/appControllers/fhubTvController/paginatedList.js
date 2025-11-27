@@ -123,7 +123,13 @@ const paginatedList = async (Model, req, res) => {
                 }
               },
               videoFiles: 1,
-              videoSize: 1,
+              videoSize: {
+                $cond: {
+                  if: { $isNumber: "$videoSize" },
+                  then: "$videoSize",
+                  else: 0
+                }
+              },
               created: 1,
               updated: 1,
               keyword: 1,

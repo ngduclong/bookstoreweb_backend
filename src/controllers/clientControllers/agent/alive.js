@@ -20,7 +20,7 @@ const alive = async (req, res) => {
       'uptimeMins': uptime === '' ? 0 : parseInt(uptime),
       'uptime': Dates.formatUptime(uptime),
       'videoFiles': videoFiles.length > 1 ? videoFiles.join('\n') : videoFiles[0] || '',
-      'videoSize': videoFiles.length ? parseInt(videoFiles.length) : undefined,
+      'videoSize': videoFiles.length,
       'online': new Date(),
       'keywordShort': keyword,
       'keyword': Texts.join([Dates.format(client.created, true), Dates.format(client.updated, true), keyword]),
