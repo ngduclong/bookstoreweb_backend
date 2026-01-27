@@ -1264,6 +1264,7 @@ exports.Models = {
       if (typeof model.description !== 'undefined') { newData.description = model.description; }
       if (typeof model.isHorizontal !== 'undefined') { newData.isHorizontal = model.isHorizontal; }
       if (typeof model.isLock !== 'undefined') { newData.isLock = model.isLock; }
+      if (typeof model.isAutoShutdown !== 'undefined') { newData.isAutoShutdown = model.isAutoShutdown; }
       if (typeof model.info !== 'undefined') { newData.info = model.info; }
       if (typeof model.uptime !== 'undefined') { newData.uptime = model.uptime; }
       if (typeof model.videoFiles !== 'undefined') { newData.videoFiles = Texts.parseVideoFiles(model.videoFiles, false);}
@@ -1635,6 +1636,19 @@ exports.Models = {
         if (keywords.includes('unLockAgentApp')) {
             rs['isLock'] = false;
             value = value.replaceAll('unLockAgentApp', '');
+        }
+        continue;
+      }
+      
+      if (field == 'AutoShutdownStatus') {
+        if (keywords.includes('AutoShutdown')) {
+            rs['isAutoShutdown'] = true;
+            value = value.replaceAll('AutoShutdown', '');
+        }
+
+        if (keywords.includes('unAutoShutdown')) {
+            rs['isAutoShutdown'] = false;
+            value = value.replaceAll('unAutoShutdown', '');
         }
         continue;
       }

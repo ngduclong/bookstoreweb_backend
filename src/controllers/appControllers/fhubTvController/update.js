@@ -6,13 +6,14 @@ const { Models } = require('@/models/utils/models');
 const { Texts, Dates, Reponses } = require('@/helpers');
 
 const update = async (Model, req, res) => {
-  let { id, name, serial, description, isHorizontal, isLock, bookstore, enabled } = req.body;
+  let { id, name, serial, description, isHorizontal, isLock, isAutoShutdown, bookstore, enabled } = req.body;
   name = Texts.parser(name);
   serial = Texts.parser(serial);
   description = Texts.parser(description);
   bookstore = Texts.parser(bookstore);
   isHorizontal = isHorizontal ? true : false;
   isLock = isLock ? true : false;
+  isAutoShutdown = isAutoShutdown ? true : false;
   enabled = enabled ? true : false;
     
     // check bookstore
@@ -37,6 +38,7 @@ const update = async (Model, req, res) => {
     'description': description,
     'isHorizontal': isHorizontal,
     'isLock': isLock,
+    'isAutoShutdown': isAutoShutdown,
     'bookstore': bookstore,
     'enabled': enabled,
     'updated': updated,

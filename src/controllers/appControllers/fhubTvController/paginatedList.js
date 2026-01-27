@@ -106,6 +106,7 @@ const paginatedList = async (Model, req, res) => {
               description: 1,
               isHorizontal: 1,
               isLock: 1,
+              isAutoShutdown: 1,
               info: 1,
               online: 1,
               uptime: {

@@ -44,7 +44,7 @@ const alive = async (req, res) => {
     return res.status(200).json(Reponses.success({
       'isHorizontal' : client.isHorizontal ?? false,
       'action': client.action ?? '',
-      'aliveTimeRange': aliveTimeRange ? aliveTimeRange.settingValue : '',
+      'aliveTimeRange': (aliveTimeRange && client.isAutoShutdown) ? aliveTimeRange.settingValue : '',
       'enabled' : client.isLock
     }));
   }

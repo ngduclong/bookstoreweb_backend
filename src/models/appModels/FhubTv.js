@@ -47,6 +47,10 @@ const schema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  isAutoShutdown: {
+    type: Boolean,
+    default: false,
+  },
   bookstore: { type: mongoose.Schema.ObjectId, ref: 'Bookstore' },
   
   keyword: {
